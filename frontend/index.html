@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estancia La Aventura - Sistema de Gestión</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>🌾 Estancia La Aventura</h1>
+                <p class="subtitle">Sistema de Gestión Rural</p>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-section="inicio">🏠 Inicio</button>
+                <button class="nav-btn" data-section="camiones">🚚 Camiones</button>
+                <button class="nav-btn" data-section="siembra">🌱 Siembra</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- Sección Inicio -->
+        <section id="inicio" class="section active">
+            <div class="welcome-card">
+                <h2>Bienvenido al Sistema de Gestión</h2>
+                <p>Seleccione una opción del menú para comenzar:</p>
+                
+                <div class="dashboard-cards">
+                    <div class="dash-card" onclick="navigateTo('camiones')">
+                        <div class="dash-icon">🚚</div>
+                        <h3>Cargas de Camiones</h3>
+                        <p>Registre tickets de balanza y cargas de productos</p>
+                        <div class="dash-stats" id="stats-camiones">Cargando...</div>
+                    </div>
+                    
+                    <div class="dash-card" onclick="navigateTo('siembra')">
+                        <div class="dash-icon">🌱</div>
+                        <h3>Gestión de Siembra</h3>
+                        <p>Administre lotes, siembras y variedades de semillas</p>
+                        <div class="dash-stats" id="stats-siembra">Cargando...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Camiones -->
+        <section id="camiones" class="section">
+            <div class="section-header">
+                <h2>🚚 Gestión de Cargas de Camiones</h2>
+                <button class="btn btn-primary" onclick="mostrarFormularioCamion()">+ Nueva Carga</button>
+            </div>
+
+            <!-- Formulario de Carga -->
+            <div id="form-camion" class="form-container" style="display: none;">
+                <h3 id="form-camion-titulo">Nueva Carga de Camión</h3>
+                <form id="camion-form">
+                    <input type="hidden" id="camion-id">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="camion-fecha">Fecha *</label>
+                            <input type="date" id="camion-fecha" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="camion-ticket">N° Ticket *</label>
+                            <input type="text" id="camion-ticket" placeholder="Ej: T-001234" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="camion-patente">Empresa *</label>
+                            <input type="text" id="camion-patente" placeholder="Ej: Clavero" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="camion-chofer">Chofer</label>
+                            <input type="text" id="camion-chofer" placeholder="Nombre del chofer">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="camion-producto">Producto</label>
+                            <input type="text" id="camion-producto" placeholder="Ej: Soja, Maíz, Trigo">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="camion-kilos">Kilos *</label>
+                            <input type="number" id="camion-kilos" step="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="camion-precio">Precio Total ($) *</label>
+                            <input type="number" id="camion-precio" step="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio por Kilo ($)</label>
+                            <input type="text" id="camion-precio-kilo" readonly disabled>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="camion-observaciones">Observaciones</label>
+                        <textarea id="camion-observaciones" rows="3" placeholder="Notas adicionales..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Guardar Carga</button>
+                        <button type="button" class="btn btn-secondary" onclick="cancelarFormularioCamion()">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Listado de Cargas -->
+            <div class="table-container">
+                <div class="table-actions">
+                    <button class="btn btn-success" onclick="generarPDFCamiones()" id="btn-pdf-camiones" disabled>
+                        📄 Generar PDF Seleccionadas
+                    </button>
+                    <div class="search-box">
+                        <input type="text" id="search-camiones" placeholder="🔍 Buscar..." onkeyup="filtrarCamiones()">
+                    </div>
+                </div>
+                
+                <table id="tabla-camiones" class="data-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="select-all-camiones" onchange="seleccionarTodosCamiones()"></th>
+                            <th>Fecha</th>
+                            <th>Ticket</th>
+                            <th>Patente</th>
+                            <th>Kilos</th>
+                            <th>Precio Total</th>
+                            <th>$/Kg</th>
+                            <th>Producto</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-camiones">
+                        <tr>
+                            <td colspan="9" class="loading">Cargando datos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Sección Siembra -->
+        <section id="siembra" class="section">
+            <div class="section-header">
+                <h2>🌱 Gestión de Siembra</h2>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="mostrarFormularioLote()">+ Nuevo Lote</button>
+                    <button class="btn btn-primary" onclick="mostrarFormularioSiembra()">+ Nueva Siembra</button>
+                </div>
+            </div>
+
+            <!-- Pestañas -->
+            <div class="tabs">
+                <button class="tab active" onclick="cambiarTab('lotes')">📋 Lotes</button>
+                <button class="tab" onclick="cambiarTab('siembras')">🌾 Siembras</button>
+            </div>
+
+            <!-- Tab Lotes -->
+            <div id="tab-lotes" class="tab-content active">
+                <!-- Formulario de Lote -->
+                <div id="form-lote" class="form-container" style="display: none;">
+                    <h3 id="form-lote-titulo">Nuevo Lote</h3>
+                    <form id="lote-form">
+                        <input type="hidden" id="lote-id">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="lote-nombre">Nombre del Lote *</label>
+                                <input type="text" id="lote-nombre" placeholder="Ej: Lote Norte, Potrero 5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lote-hectareas">Hectáreas *</label>
+                                <input type="number" id="lote-hectareas" step="0.01" placeholder="0.00" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lote-ubicacion">Ubicación</label>
+                            <input type="text" id="lote-ubicacion" placeholder="Descripción de la ubicación">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lote-tipo-suelo">Tipo de Suelo</label>
+                            <input type="text" id="lote-tipo-suelo" placeholder="Ej: Franco arcilloso, Arenoso">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="lote-observaciones">Observaciones</label>
+                            <textarea id="lote-observaciones" rows="3" placeholder="Notas sobre el lote..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar Lote</button>
+                            <button type="button" class="btn btn-secondary" onclick="cancelarFormularioLote()">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Listado de Lotes -->
+                <div class="table-container">
+                    <div class="search-box">
+                        <input type="text" id="search-lotes" placeholder="🔍 Buscar lote..." onkeyup="filtrarLotes()">
+                    </div>
+                    
+                    <table id="tabla-lotes" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Hectáreas</th>
+                                <th>Ubicación</th>
+                                <th>Tipo Suelo</th>
+                                <th>Siembras</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-lotes">
+                            <tr>
+                                <td colspan="6" class="loading">Cargando lotes...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Siembras -->
+            <div id="tab-siembras" class="tab-content">
+                <!-- Formulario de Siembra -->
+                <div id="form-siembra" class="form-container" style="display: none;">
+                    <h3 id="form-siembra-titulo">Nueva Siembra</h3>
+                    <form id="siembra-form">
+                        <input type="hidden" id="siembra-id">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="siembra-lote">Lote *</label>
+                                <select id="siembra-lote" required>
+                                    <option value="">Seleccione un lote...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="siembra-fecha">Fecha de Siembra *</label>
+                                <input type="date" id="siembra-fecha" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="siembra-tipo">Tipo de Semilla *</label>
+                                <input type="text" id="siembra-tipo" placeholder="Ej: Soja, Maíz, Trigo" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="siembra-variedad">Variedad *</label>
+                                <input type="text" id="siembra-variedad" placeholder="Ej: DM 4670, ACA 417" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="siembra-cantidad">Cantidad de Semilla</label>
+                                <input type="number" id="siembra-cantidad" step="0.01" placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="siembra-unidad">Unidad</label>
+                                <select id="siembra-unidad">
+                                    <option value="kg">Kilogramos (kg)</option>
+                                    <option value="tn">Toneladas (tn)</option>
+                                    <option value="bolsas">Bolsas</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="siembra-densidad">Densidad (kg/ha)</label>
+                                <input type="number" id="siembra-densidad" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="siembra-metodo">Método de Siembra</label>
+                                <select id="siembra-metodo">
+                                    <option value="">Seleccione...</option>
+                                    <option value="Siembra directa">Siembra directa</option>
+                                    <option value="Labranza convencional">Labranza convencional</option>
+                                    <option value="Siembra al voleo">Siembra al voleo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="siembra-costo">Costo Semilla ($)</label>
+                                <input type="number" id="siembra-costo" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="siembra-cosecha">Fecha Cosecha Estimada</label>
+                                <input type="date" id="siembra-cosecha">
+                            </div>
+                            <div class="form-group">
+                                <label for="siembra-estado">Estado</label>
+                                <select id="siembra-estado">
+                                    <option value="sembrado">Sembrado</option>
+                                    <option value="emergencia">Emergencia</option>
+                                    <option value="crecimiento">Crecimiento</option>
+                                    <option value="floracion">Floración</option>
+                                    <option value="maduracion">Maduración</option>
+                                    <option value="cosechado">Cosechado</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="siembra-observaciones">Observaciones</label>
+                            <textarea id="siembra-observaciones" rows="3" placeholder="Notas sobre la siembra..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Guardar Siembra</button>
+                            <button type="button" class="btn btn-secondary" onclick="cancelarFormularioSiembra()">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Listado de Siembras -->
+                <div class="table-container">
+                    <div class="table-actions">
+                        <button class="btn btn-success" onclick="generarPDFSiembras()" id="btn-pdf-siembras" disabled>
+                            📄 Generar PDF Seleccionadas
+                        </button>
+                        <div class="search-box">
+                            <input type="text" id="search-siembras" placeholder="🔍 Buscar..." onkeyup="filtrarSiembras()">
+                        </div>
+                    </div>
+                    
+                    <table id="tabla-siembras" class="data-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="select-all-siembras" onchange="seleccionarTodasSiembras()"></th>
+                                <th>Fecha</th>
+                                <th>Lote</th>
+                                <th>Tipo</th>
+                                <th>Variedad</th>
+                                <th>Cantidad</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-siembras">
+                            <tr>
+                                <td colspan="8" class="loading">Cargando siembras...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Estancia La Aventura - Sistema de Gestión Rural</p>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/camiones.js"></script>
+    <script src="js/siembra.js"></script>
+    <script>
+        // Inicializar la aplicación
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🌾 Sistema iniciado - Estancia La Aventura');
+            cargarEstadisticas();
+            
+            // Configurar fecha de hoy por defecto
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('camion-fecha').value = hoy;
+            document.getElementById('siembra-fecha').value = hoy;
+        });
+    </script>
+</body>
+</html>
